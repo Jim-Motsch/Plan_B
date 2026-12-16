@@ -1,0 +1,11 @@
+# Installed dependencies and local configuration
+node_modules/
+.env
+.env.*
+!.env.example
+
+# Build output and local tooling
+.next/
+dist/
+*.tsbuildinfo
+.DS_Store

@@ -1,59 +1,24 @@
-// 'use client'
-// import { useState } from 'react'
-
-// export default function App() {
-//     //1. Retain data between redners
-//     //2. Trigger React to render the component with new data
-//     // (state will live here tomorrow — nothing tonight)
-//     const [query, setQuery] = useState('');
-//     const[result,setResult] = useState(null)
-//     //(event handler function will live here)
-//     async function handleSearch(){
-//       const response = await fetch(`/api/lookup?tag=${query}`)
-//       if(response.ok){
-//         const data = await response.json()
-//         setResult(data)
-//       }
-//       else{
-//         setResult(null)
-//       }
-//       }
-//     return (
-//         <div>
-//           <label>
-//             Asset Lookup: <input name="myInput" onChange={e=>setQuery(e.target.value)} />
-//           </label>
-//           <button onClick={handleSearch}>Search</button>
-//           {result && <h1>{result.assetTag} - {result.name} - {result.purchaseDate} - {result.model}</h1>}
-//           {/* a results area */}
-//         </div>
-//     );
-// }
-'use client'
-import { useState } from 'react'
+"use client";
+import type { Device } from "./generated/prisma/client";
+import { useState } from "react";
 
 export default function App() {
-    //1. Retain data between redners
-    //2. Trigger React to render the component with new data
-    // (state will live here tomorrow — nothing tonight)
-    const [query, setQuery] = useState('');
-    const[result,setResult] = useState(null)
-    const [searched, setSearched] = useState(false)  // has a search run yet?
-    //(event handler function will live here)
-    async function handleSearch(){
-      const response = await fetch(`/api/lookup?tag=${query}`)
-      setSearched(true)
-      if(response.ok){
-        const data = await response.json()
-        setResult(data)
-      }
-      else{
-        setResult(null)
-      }
-      }
-    return (
-        <>
-          <style>{`
+  const [query, setQuery] = useState("");
+  const [result, setResult] = useState<Device | null>(null);
+  const [searched, setSearched] = useState(false);
+  async function handleSearch() {
+    const response = await fetch(`/api/lookup?tag=${query}`);
+    setSearched(true);
+    if (response.ok) {
+      const data = await response.json();
+      setResult(data);
+    } else {
+      setResult(null);
+    }
+  }
+  return (
+    <>
+      <style>{`
             @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap');
 
             .al-root {
@@ -165,26 +130,43 @@ export default function App() {
             }
           `}</style>
 
-          <div className="al-root">
-            <div className="al-card">
-              <div className="al-eyebrow">Inventory Registry</div>
-              <label className="al-label">Asset Lookup</label>
-              <div className="al-search">
-                <input name="myInput" placeholder="Enter asset tag…" onChange={e=>setQuery(e.target.value)} />
-                <button onClick={handleSearch}>Search</button>
-              </div>
-              {result && (
-              <div className="al-result">
-                  <div className="al-row"><span className="al-key">Asset: </span><span className="al-val">{result.assetTag}</span></div>
-                  <div className="al-row"><span className="al-key">Name:      </span><span className="al-val">{result.name}</span></div>
-                  <div className="al-row"><span className="al-key">Model:     </span><span className="al-val">{result.model}</span></div>
-                  <div className="al-row"><span className="al-key">Year:      </span><span className="al-val">{result.purchaseDate}</span></div>
-                </div>
-              )}
-              {searched && !result && <p className="al-empty">Not found in database.</p>}
-              {/* a results area */}
-            </div>
+      <div className="al-root">
+        <div className="al-card">
+          <div className="al-eyebrow">Inventory Registry</div>
+          <label className="al-label">Asset Lookup</label>
+          <div className="al-search">
+            <input
+              name="myInput"
+              placeholder="Enter asset tag…"
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <button onClick={handleSearch}>Search</button>
           </div>
-        </>
-    );
+          {result && (
+            <div className="al-result">
+              <div className="al-row">
+                <span className="al-key">Asset: </span>
+                <span className="al-val">{result.assetTag}</span>
+              </div>
+              <div className="al-row">
+                <span className="al-key">Name: </span>
+                <span className="al-val">{result.name}</span>
+              </div>
+              <div className="al-row">
+                <span className="al-key">Model: </span>
+                <span className="al-val">{result.model}</span>
+              </div>
+              <div className="al-row">
+                <span className="al-key">Year: </span>
+                <span className="al-val">{result.purchaseDate}</span>
+              </div>
+            </div>
+          )}
+          {searched && !result && (
+            <p className="al-empty">Not found in database.</p>
+          )}
+        </div>
+      </div>
+    </>
+  );
 }

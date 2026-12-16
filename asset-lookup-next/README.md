@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Asset Lookup · Next.js app
 
-## Getting Started
+[Project overview](../README.md) · [Search form](app/page.tsx) · [Lookup route](app/api/lookup/route.ts) · [Device model](prisma/schema.prisma)
 
-First, run the development server:
+This is the database-backed version of Asset Lookup. Use an empty development database and fictional device records for the walkthrough.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Local setup
+
+Use Node.js 22.12+ or 24, npm and PostgreSQL. From the repository root, install the app dependencies.
+
+```sh
+cd asset-lookup-next
+npm ci
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Create `.env` in this directory. Replace the sample connection string with the URL for your own development database.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```dotenv
+DATABASE_URL="postgresql://user:password@localhost:5432/asset_lookup_demo"
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Generate Prisma Client and apply the [migration](prisma/migrations/20260617010147_init/migration.sql).
 
-## Learn More
+```sh
+npx prisma generate
+npx prisma migrate deploy
+```
 
-To learn more about Next.js, take a look at the following resources:
+In a SQL client connected to the same development database, insert one fictional record.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```sql
+INSERT INTO "Device" ("assetTag", "name", "purchaseDate", "model")
+VALUES ('DEMO-1001', 'Demo User', '2024', 'Chromebook 3110')
+ON CONFLICT ("assetTag") DO NOTHING;
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Run `npm run dev`, open [localhost:3000](http://localhost:3000) and search for `DEMO-1001`. The result should show **Demo User**, **Chromebook 3110** and **2024**.
 
-## Deploy on Vercel
+## Check the API
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+With the demo record in place, open the following routes on your local server.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Request | Expected response |
+| --- | --- |
+| [Known tag](http://localhost:3000/api/lookup?tag=DEMO-1001) | `200` with the matching device |
+| [Unknown tag](http://localhost:3000/api/lookup?tag=UNKNOWN) | `404` with the message `Not found` |
+| [Missing tag parameter](http://localhost:3000/api/lookup) | `400` with the message `Missing tag` |
+
+The [route](app/api/lookup/route.ts) logs the database call duration in milliseconds to the server terminal. Use the browser network panel separately to measure the complete request.
+
+## Development checks
+
+After generating Prisma Client, run `npm run lint` and `npx tsc --noEmit` from this directory.
