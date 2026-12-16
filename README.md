@@ -40,4 +40,4 @@ The route logs elapsed time around the database call. This measures the query fr
 | [Browser prototype](prototypes/browser/index.html) | A single HTML page demonstrates the lookup with sample records. |
 | [Command-line prototype](prototypes/cli/calc.ts) | A TypeScript script matches an argument against sample tags. |
 
-For broader inventory questions, [AI Inventory Search](https://github.com/Jim-Motsch/ai-practice) supports filtering by model, school and year.
+For broader inventory questions, [AI Inventory Search](https://github.com/Jim-Motsch/ai-inventory-search) supports filtering by model, school and year.
